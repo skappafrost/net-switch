@@ -94,6 +94,27 @@ gh attestation verify NetSwitch-Setup-<version>-arm64.exe -R kekawia/net-switch
   tethering, non-English Windows) should work but haven't been tested much.
   [Bug reports](https://github.com/kekawia/net-switch/issues) are welcome.
 
+### If installation stops with a trust error
+
+The installer checks that the drive root and its ancestors are not writable by
+standard users. If your machine has an unusually permissive ACL, it stops
+before copying files and prints a path such as `C:\`. That check is
+intentional; don't patch the installer to skip it.
+
+Back up the root ACL, then remove only the over-broad ACE. For `C:\`:
+
+```bat
+icacls C:\ /save C:\acl-C-backup.txt
+icacls C:\ /remove "BUILTIN\Users"
+icacls C:\ /grant "BUILTIN\Users:(OI)(CI)(IO)(RX)"
+```
+
+Check `icacls C:\` — the `BUILTIN\Users:(OI)(CI)(F)` line should be gone.
+Then run the installer again. If the error names another drive, repeat for
+that drive. Keep the backup; restore with
+`icacls C:\ /restore C:\acl-C-backup.txt`. If you're not sure, ask your
+administrator; changing a drive root can affect services and backups.
+
 ## First run
 
 1. Open **Net Switch** from the Start menu. The connection Windows uses for the
